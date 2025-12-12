@@ -10,6 +10,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@flyyer/robotstxt": "^3.0.1"
+    "@flyyer/robotstxt": "^3.0.1",
+    "cheerio": "^1.1.2"
   }
 }

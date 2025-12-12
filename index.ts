@@ -67,7 +67,7 @@ while (frontier.length > 0) {
   });
   parsedDom.transform(pageData);
 
-  Bun.write(`./pages/${crypto.randomUUID()}`, pageData);
+  Bun.write(`./pages/${pageUrl.pathname}`, pageData);
 
   await sleep(20000);
 }
