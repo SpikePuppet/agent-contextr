@@ -1,6 +1,7 @@
 import * as robotstxt from "@flyyer/robotstxt";
 import type { Guard } from "./types";
 import { sleep } from "bun";
+import { test, chromium } from "playwright/test";
 
 // Let's do a little scraper. First, we need to read in some URL's from a file to act as seed data, then
 // load those into our URL Frontier - this is literally just a queue we use to manage URL's. Since we're not
@@ -50,7 +51,12 @@ while (frontier.length > 0) {
   }
 
   const pageUrl = new URL(frontier.shift()!);
-  const data = await fetch(pageUrl);
+  await parseWebPage(pageUrl);
+  await sleep(20000);
+}
+
+async function parseWebPage(url: URL) {
+  const data = await fetch(url);
   const pageData = await data.text();
   const parsedDom = new HTMLRewriter().on("a", {
     element(a) {
@@ -67,7 +73,5 @@ while (frontier.length > 0) {
   });
   parsedDom.transform(pageData);
 
-  Bun.write(`./pages/${pageUrl.pathname}`, pageData);
-
-  await sleep(20000);
+  Bun.write(`./pages/${url.pathname}`, pageData);
 }
