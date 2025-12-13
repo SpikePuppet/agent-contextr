@@ -92,7 +92,7 @@ while (frontier.length > 0) {
 
   const pageUrl = new URL(frontier.shift()!);
   await parseWebPage(pageUrl);
-  console.log("Is this working?");
-  await sleep(20000);
-  console.log("After?");
+  await sleep(15000);
+  visitedLinks.add(pageUrl.toString());
+  console.log(`${pageUrl.toString()} - crawled!`);
 }
