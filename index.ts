@@ -56,6 +56,8 @@ async function parseWebPage(url: URL) {
 // we need a cache of robots.txt files - let's do this in memory first then come back to it later
 const robotsCache = new Map<string, robotstxt.ParsedResult>();
 
+const visitedLinks = new Set<string>();
+
 // Great, now we need to start pulling down data from each. Probably need to start thinking about robots.txt also.
 // First, let's pull up the robots.txt file
 while (frontier.length > 0) {
@@ -64,6 +66,12 @@ while (frontier.length > 0) {
   if (url == null) {
     console.log("No URL?");
     break;
+  }
+
+  if (visitedLinks.has(url.toString())) {
+    console.log(`We've visited ${url.toString()}, moving to the next one`);
+    frontier.shift();
+    continue;
   }
 
   // TODO: Error checking
