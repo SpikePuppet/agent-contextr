@@ -56,22 +56,13 @@ while (frontier.length > 0) {
 }
 
 async function parseWebPage(url: URL) {
-  const data = await fetch(url);
-  const pageData = await data.text();
-  const parsedDom = new HTMLRewriter().on("a", {
-    element(a) {
-      try {
-        const value = new URL(a.getAttribute("href") ?? "");
-        frontier.push(value.toString());
-      } catch (err) {
-        if (err instanceof TypeError) {
-          // Do nothing, this is fine
-          //   console.log("Invalid URL");
-        }
-      }
-    },
-  });
-  parsedDom.transform(pageData);
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage();
+  await page.goto(url.toString());
 
-  Bun.write(`./pages/${url.pathname}`, pageData);
+  const title = await page.locator("title").innerText();
+  const bodyContent = await page.locator("body");
+  const userVisiblePageContent = await bodyContent.innerText();
+
+  Bun.write(`./pages/${url.pathname}`, `${title}\n${userVisiblePageContent}`);
 }
