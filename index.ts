@@ -60,6 +60,9 @@ async function parseWebPage(url: URL) {
   const page = await browser.newPage();
   await page.goto(url.toString());
 
+  // This makes a lot of sense - we use a locator to just grab the top most item (title and body),
+  // and get the inner text. For what we're doing, this works out nicely. Would be nice to keep links
+  // also.
   const title = await page.locator("title").innerText();
   const bodyContent = await page.locator("body");
   const userVisiblePageContent = await bodyContent.innerText();
