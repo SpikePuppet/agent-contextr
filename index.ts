@@ -21,6 +21,38 @@ function isAllowed(path: string, userAgent?: string): boolean {
   return true;
 }
 
+async function parseWebPage(url: URL) {
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage();
+  await page.goto(url.toString());
+
+  // This makes a lot of sense - we use a locator to just grab the top most item (title and body),
+  // and get the inner text. For what we're doing, this works out nicely. Would be nice to keep links
+  // also.
+  const title = await page.locator("title").innerText();
+  const bodyContent = await page.locator("body");
+  const userVisiblePageContent = await bodyContent.innerText();
+  const html = await bodyContent.innerHTML();
+
+  // This could be better done in cheerio I'm sure - but for now this is built in and we can use it.
+  const parsedDom = new HTMLRewriter().on("a", {
+    element(a) {
+      try {
+        const value = new URL(a.getAttribute("href") ?? "", url);
+        frontier.push(value.toString());
+      } catch (err) {
+        if (err instanceof TypeError) {
+          // Do nothing, this is fine
+          // console.log("Invalid URL");
+        }
+      }
+    },
+  });
+  parsedDom.transform(html);
+
+  Bun.write(`./pages/${url.pathname}`, `${title}\n${userVisiblePageContent}`);
+}
+
 // we need a cache of robots.txt files - let's do this in memory first then come back to it later
 const robotsCache = new Map<string, robotstxt.ParsedResult>();
 
@@ -52,20 +84,7 @@ while (frontier.length > 0) {
 
   const pageUrl = new URL(frontier.shift()!);
   await parseWebPage(pageUrl);
+  console.log("Is this working?");
   await sleep(20000);
-}
-
-async function parseWebPage(url: URL) {
-  const browser = await chromium.launch({ headless: true });
-  const page = await browser.newPage();
-  await page.goto(url.toString());
-
-  // This makes a lot of sense - we use a locator to just grab the top most item (title and body),
-  // and get the inner text. For what we're doing, this works out nicely. Would be nice to keep links
-  // also.
-  const title = await page.locator("title").innerText();
-  const bodyContent = await page.locator("body");
-  const userVisiblePageContent = await bodyContent.innerText();
-
-  Bun.write(`./pages/${url.pathname}`, `${title}\n${userVisiblePageContent}`);
+  console.log("After?");
 }
